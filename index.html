@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unit 10B — Flashcards & Vocabulary Quiz</title>
+  <style>
+    :root{--navy:#17345a;--blue:#2563eb;--yellow:#facc15;--pale:#eff6ff;--ink:#1f2937;--muted:#64748b;--green:#15803d;--red:#b91c1c;--line:#dbe3ef;--white:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f4f7fb;color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif}
+    header{padding:32px 18px;background:var(--navy);color:var(--white);text-align:center}
+    header h1{margin:0 0 6px;font-size:clamp(1.7rem,4vw,2.5rem)}
+    header p{margin:0;color:#dbeafe}
+    main{width:min(900px,92%);margin:26px auto 46px}
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+    button{border:0;border-radius:10px;padding:11px 16px;font:inherit;font-weight:700;cursor:pointer}
+    button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+    .tab{background:#e2e8f0;color:var(--navy)}
+    .tab.active{background:var(--blue);color:var(--white)}
+    .panel{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 5px 18px #17345a0b}
+    .hidden{display:none!important}
+    .instruction{margin:0 0 16px;color:var(--muted)}
+    .progress-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px;color:var(--muted);font-size:.95rem}
+    .progress{height:9px;overflow:hidden;border-radius:20px;background:#e2e8f0}
+    .progress span{display:block;height:100%;width:0;background:var(--yellow);transition:width .2s}
+    .flashcard{display:flex;min-height:260px;align-items:center;justify-content:center;padding:28px;border:2px solid #bfdbfe;border-radius:18px;background:linear-gradient(145deg,#eff6ff,#fff);text-align:center;cursor:pointer;user-select:none}
+    .flashcard:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+    .card-inner .eyebrow{margin:0 0 8px;color:var(--blue);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+    .card-inner h2{margin:0;color:var(--navy);font-size:clamp(2rem,7vw,3.4rem)}
+    .card-inner .translation{margin:12px 0 0;font-size:1.35rem;font-weight:700}
+    .ipa{margin:8px 0;color:var(--muted);font-size:1.1rem;font-weight:600}
+    .pronunciation{margin-top:24px}
+    .pronunciation h2{margin:0 0 5px;color:var(--navy)}
+    .pronunciation p{color:var(--muted)}
+    .pronunciation-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px}
+    .pronunciation-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+    .pronunciation-item strong{display:block;color:var(--navy)}
+    .pronunciation-item span{color:var(--muted);font-size:.92rem}
+    .listen{padding:8px 10px;background:var(--pale);color:var(--blue);white-space:nowrap}
+    .card-inner .clue{max-width:560px;margin:10px auto 0;color:var(--muted)}
+    .controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .primary{background:var(--blue);color:var(--white)}
+    .secondary{background:#e2e8f0;color:var(--navy)}
+    .quiz-question{margin:20px 0;text-align:center}
+    .quiz-question .eyebrow{margin:0;color:var(--muted);font-size:.9rem}
+    .quiz-question h2{margin:5px 0;color:var(--navy);font-size:clamp(2rem,7vw,3rem)}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .option{min-height:76px;border:2px solid var(--line);background:var(--white);color:var(--ink);text-align:left}
+    .option:hover:not(:disabled){border-color:var(--blue);background:var(--pale)}
+    .option:disabled{cursor:default;opacity:1}
+    .option.correct{border-color:#86efac;background:#f0fdf4;color:#14532d}
+    .option.incorrect{border-color:#fca5a5;background:#fef2f2;color:#7f1d1d}
+    .option-letter{display:inline-grid;width:28px;height:28px;margin-right:8px;place-items:center;border-radius:50%;background:#e2e8f0;font-weight:700}
+    .feedback{min-height:28px;margin:14px 0 0;text-align:center;font-weight:700}
+    .feedback.good{color:var(--green)}.feedback.bad{color:var(--red)}
+    .result{text-align:center;padding:22px 8px}
+    .result h2{margin:0 0 6px;color:var(--navy);font-size:2rem}
+    .result-score{margin:12px 0;color:var(--blue);font-size:2.4rem;font-weight:800}
+    footer{padding:18px;color:var(--muted);text-align:center;font-size:.9rem}
+    @media(max-width:560px){.panel{padding:16px}.options{grid-template-columns:1fr}.flashcard{min-height:230px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Unit 10B: I’m buying running shoes</h1>
+  </header>
+
+  <main>
+    <nav class="tabs" aria-label="Chọn hoạt động">
+      <button class="tab active" id="studyTab" type="button">1. Flashcards</button>
+      <button class="tab" id="quizTab" type="button">2. A/B Quiz</button>
+    </nav>
+
+    <section class="panel" id="studyPanel">
+      <div class="progress-row"><span id="studyCount">Thẻ 1 / 20</span><span id="studyState">Mặt trước</span></div>
+      <div class="progress"><span id="studyProgress"></span></div>
+      <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Bấm để lật thẻ">
+        <div class="card-inner" id="cardContent"></div>
+      </div>
+      <div class="controls">
+        <button class="secondary" id="previousCard" type="button">← Trước</button>
+        <button class="primary" id="flipCard" type="button">Lật thẻ</button>
+        <button class="secondary" id="nextCard" type="button">Tiếp →</button>
+      </div>
+      <section class="pronunciation" aria-labelledby="pronunciationTitle">
+        <h2 id="pronunciationTitle">Pronunciation Guide</h2>
+        <p>Nghe cách phát âm và xem phiên âm IPA của 20 từ.</p>
+        <div class="pronunciation-list" id="pronunciationList"></div>
+      </section>
+    </section>
+
+    <section class="panel hidden" id="quizPanel">
+      <p class="instruction">Chọn nghĩa đúng của từ tiếng Anh. Mỗi câu có hai lựa chọn A và B.</p>
+      <div id="quizContent"></div>
+    </section>
+  </main>
+  <footer>English vocabulary practice · Unit 10B</footer>
+
+  <script>
+    const words = [
+      {word:"mat",ipa:"/mæt/",meaning:"thảm tập",hint:"Một tấm đệm đặt trên sàn để tập yoga hoặc thể dục.",wrong:"vợt"},
+      {word:"racquet",ipa:"/ˈrækɪt/",meaning:"vợt",hint:"Dụng cụ có mặt lưới, dùng để đánh bóng trong môn tennis.",wrong:"thảm tập"},
+      {word:"running shoes",ipa:"/ˈrʌnɪŋ ʃuːz/",meaning:"giày chạy bộ",hint:"Giày thể thao giúp chân thoải mái khi chạy.",wrong:"áo bóng đá"},
+      {word:"football boots",ipa:"/ˈfʊtbɔːl buːts/",meaning:"giày đá bóng",hint:"Giày có đế đặc biệt để chơi bóng trên sân.",wrong:"giày chạy bộ"},
+      {word:"football shirt",ipa:"/ˈfʊtbɔːl ʃɜːt/",meaning:"áo bóng đá",hint:"Áo cầu thủ mặc khi thi đấu, thường có số áo.",wrong:"giày đá bóng"},
+      {word:"sports equipment",ipa:"/spɔːts ɪˈkwɪpmənt/",meaning:"dụng cụ thể thao",hint:"Những đồ vật cần có để chơi một môn thể thao.",wrong:"quần áo thường ngày"},
+      {word:"bicycle",ipa:"/ˈbaɪsɪkəl/",meaning:"xe đạp",hint:"Phương tiện có hai bánh và bàn đạp.",wrong:"hồ bơi"},
+      {word:"boots",ipa:"/buːts/",meaning:"bốt, ủng",hint:"Loại giày cao hơn giày thường, che mắt cá hoặc một phần chân.",wrong:"vợt"},
+      {word:"pool",ipa:"/puːl/",meaning:"hồ bơi",hint:"Nơi có nước để mọi người bơi lội.",wrong:"sân tennis"},
+      {word:"tennis",ipa:"/ˈtenɪs/",meaning:"môn quần vợt",hint:"Môn thể thao dùng vợt để đánh bóng qua lưới.",wrong:"môn bơi lội"},
+      {word:"heavy",ipa:"/ˈhevi/",meaning:"nặng",hint:"Mô tả một vật khó nâng hoặc mang.",wrong:"nhẹ"},
+      {word:"light",ipa:"/laɪt/",meaning:"nhẹ (trọng lượng)",hint:"Mô tả một vật dễ nâng hoặc mang.",wrong:"nặng"},
+      {word:"long",ipa:"/lɒŋ/",meaning:"dài",hint:"Mô tả thứ có chiều dài lớn.",wrong:"ngắn"},
+      {word:"pair",ipa:"/peə/",meaning:"một đôi",hint:"Hai món giống nhau đi cùng nhau, như hai chiếc giày.",wrong:"một chiếc"},
+      {word:"size",ipa:"/saɪz/",meaning:"cỡ, kích thước",hint:"Thông tin giúp chọn giày vừa chân, như cỡ 38 hoặc 39.",wrong:"màu sắc"},
+      {word:"try on",ipa:"/traɪ ɒn/",meaning:"thử mặc / thử mang",hint:"Làm việc này trong cửa hàng để xem đồ có vừa không.",wrong:"trả tiền mua"},
+      {word:"look for",ipa:"/lʊk fɔː/",meaning:"tìm kiếm",hint:"Dùng cụm này khi muốn tìm một món đồ cần mua.",wrong:"mặc, mang"},
+      {word:"buy",ipa:"/baɪ/",meaning:"mua",hint:"Trả tiền để có một món đồ.",wrong:"tìm kiếm"},
+      {word:"wear",ipa:"/weə/",meaning:"mặc, mang",hint:"Dùng khi nói về quần áo hoặc giày ở trên người.",wrong:"tập luyện"},
+      {word:"train",ipa:"/treɪn/",meaning:"tập luyện",hint:"Luyện tập thường xuyên để chơi thể thao tốt hơn.",wrong:"mua sắm"}
+    ];
+
+    const studyTab=document.getElementById("studyTab");
+    const quizTab=document.getElementById("quizTab");
+    const studyPanel=document.getElementById("studyPanel");
+    const quizPanel=document.getElementById("quizPanel");
+    function showMode(mode){
+      const study=mode==="study";
+      studyPanel.classList.toggle("hidden",!study);
+      quizPanel.classList.toggle("hidden",study);
+      studyTab.classList.toggle("active",study);
+      quizTab.classList.toggle("active",!study);
+      if(!study && !quizStarted) startQuiz();
+    }
+    studyTab.addEventListener("click",()=>showMode("study"));
+    quizTab.addEventListener("click",()=>showMode("quiz"));
+
+    let cardIndex=0;
+    let cardFlipped=false;
+    function renderCard(){
+      const item=words[cardIndex];
+      document.getElementById("studyCount").textContent=`Thẻ ${cardIndex+1} / ${words.length}`;
+      document.getElementById("studyState").textContent=cardFlipped?"Mặt sau":"Mặt trước";
+      document.getElementById("studyProgress").style.width=`${((cardIndex+1)/words.length)*100}%`;
+      document.getElementById("cardContent").innerHTML=cardFlipped
+        ? `<p class="eyebrow">Nghĩa tiếng Việt</p><h2>${item.meaning}</h2><p class="clue">${item.hint}</p>`
+        : `<p class="eyebrow">Từ ${cardIndex+1}</p><h2>${item.word}</h2><p class="ipa">${item.ipa}</p>`;
+    }
+    function flip(){cardFlipped=!cardFlipped;renderCard()}
+    document.getElementById("flipCard").addEventListener("click",flip);
+    document.getElementById("flashcard").addEventListener("click",flip);
+    document.getElementById("flashcard").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}});
+    document.getElementById("previousCard").addEventListener("click",()=>{cardIndex=(cardIndex-1+words.length)%words.length;cardFlipped=false;renderCard()});
+    document.getElementById("nextCard").addEventListener("click",()=>{cardIndex=(cardIndex+1)%words.length;cardFlipped=false;renderCard()});
+    renderCard();
+
+    function speakWord(word){
+      if(!("speechSynthesis" in window)){
+        alert("Trình duyệt này chưa hỗ trợ phát âm tự động.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance=new SpeechSynthesisUtterance(word);
+      utterance.lang="en-GB";
+      utterance.rate=0.82;
+      window.speechSynthesis.speak(utterance);
+    }
+    const pronunciationList=document.getElementById("pronunciationList");
+    words.forEach(item=>{
+      const row=document.createElement("div");
+      row.className="pronunciation-item";
+      row.innerHTML=`<div><strong>${item.word}</strong><span>${item.ipa}</span></div><button class="listen" type="button" aria-label="Listen to ${item.word}">🔊 Listen</button>`;
+      row.querySelector("button").addEventListener("click",()=>speakWord(item.word));
+      pronunciationList.appendChild(row);
+    });
+
+    let quizStarted=false;
+    let quizIndex=0;
+    let score=0;
+    let answered=false;
+    function startQuiz(){quizStarted=true;quizIndex=0;score=0;answered=false;renderQuestion()}
+    function renderQuestion(){
+      const root=document.getElementById("quizContent");
+      if(quizIndex>=words.length){
+        root.innerHTML=`<div class="result"><h2>Hoàn thành!</h2><p>Bạn đã làm xong 20 câu.</p><div class="result-score">${score} / ${words.length}</div><p>${score>=16?"Rất tốt! Bạn nhớ từ khá chắc rồi.":score>=10?"Khá tốt! Hãy ôn lại các thẻ rồi thử lại.":"Hãy xem lại flashcard và làm lại nhé."}</p><button class="primary" id="retryQuiz" type="button">Làm lại bài</button></div>`;
+        document.getElementById("retryQuiz").addEventListener("click",startQuiz);
+        return;
+      }
+      answered=false;
+      const item=words[quizIndex];
+      const correctLetter=quizIndex%2===0?"A":"B";
+      const options=correctLetter==="A"?[item.meaning,item.wrong]:[item.wrong,item.meaning];
+      root.innerHTML=`<div class="progress-row"><span>Câu ${quizIndex+1} / ${words.length}</span><span>Điểm: ${score}</span></div>
+        <div class="progress"><span style="width:${(quizIndex/words.length)*100}%"></span></div>
+        <div class="quiz-question"><p class="eyebrow">Chọn nghĩa đúng của từ:</p><h2>${item.word}</h2></div>
+        <div class="options"><button class="option" data-choice="A" type="button"><span class="option-letter">A</span>${options[0]}</button>
+        <button class="option" data-choice="B" type="button"><span class="option-letter">B</span>${options[1]}</button></div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <div class="controls"><button class="primary hidden" id="nextQuestion" type="button">Câu tiếp theo →</button></div>`;
+      root.querySelectorAll(".option").forEach(button=>button.addEventListener("click",()=>chooseAnswer(button.dataset.choice,correctLetter)));
+    }
+    function chooseAnswer(choice,correctLetter){
+      if(answered)return;
+      answered=true;
+      const buttons=[...document.querySelectorAll(".option")];
+      buttons.forEach(button=>{
+        button.disabled=true;
+        if(button.dataset.choice===correctLetter)button.classList.add("correct");
+        else if(button.dataset.choice===choice)button.classList.add("incorrect");
+      });
+      const feedback=document.getElementById("feedback");
+      if(choice===correctLetter){score++;feedback.textContent="Chính xác!";feedback.classList.add("good")}
+      else{feedback.textContent=`Chưa đúng. Đáp án là ${correctLetter}.`;feedback.classList.add("bad")}
+      const next=document.getElementById("nextQuestion");
+      next.classList.remove("hidden");
+      next.addEventListener("click",()=>{quizIndex++;renderQuestion()});
+    }
+  </script>
+</body>
+</html>
